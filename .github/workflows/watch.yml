@@ -2,22 +2,29 @@ name: a1-capacity-watch
 
 on:
   schedule:
-    # GitHub no garantiza puntualidad: puede retrasarse varios minutos.
-    - cron: "*/5 * * * *"
+    # Cada 15 min. Aunque GitHub retrase o se salte disparos, cada ejecucion
+    # vigila 5 horas por dentro, asi que basta con que arranque de vez en cuando.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Nunca dos vigias a la vez: se pisarian creando dos instancias.
+concurrency:
+  group: a1-watch
+  cancel-in-progress: false
+
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 5 h de vigilancia + margen para instalar y autenticar.
+    timeout-minutes: 350
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Instalar OCI CLI (SDK de Python)
+      - name: Instalar SDK de OCI
         run: pip install --quiet oci
 
       - name: Escribir configuracion de OCI
@@ -47,4 +54,6 @@ jobs:
           OCI_AD: ${{ vars.OCI_AD }}
           OCI_SUBNET: ${{ vars.OCI_SUBNET }}
           OCI_SSH_PUBKEY: ${{ vars.OCI_SSH_PUBKEY }}
+          POLL_SECONDS: "180"
+          MAX_MINUTES: "300"
         run: python watch.py
