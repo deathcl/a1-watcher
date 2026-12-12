@@ -38,6 +38,14 @@ def log(msg):
     print("[%s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
+def pedir_relevo(continuar):
+    """Comunica al workflow si debe encadenar otra ejecucion."""
+    destino = os.environ.get("GITHUB_OUTPUT")
+    if destino:
+        with open(destino, "a", encoding="utf-8") as fh:
+            fh.write("continuar=%s\n" % ("si" if continuar else "no"))
+
+
 def instancia_existente(compute):
     """Devuelve la instancia viva con nuestro nombre, o None."""
     instancias = compute.list_instances(compartment_id=TENANCY).data
@@ -116,6 +124,7 @@ def main():
 
     if ya:
         log("YA EXISTE: %s estado=%s. No se crea nada." % (ya.id, ya.lifecycle_state))
+        pedir_relevo(False)
         return 0
 
     # 2) Imagen.
@@ -127,6 +136,7 @@ def main():
 
     if not imagen:
         log("ERROR: no hay imagen Ubuntu 24.04 para %s" % SHAPE)
+        pedir_relevo(False)
         return 1
 
     log("Imagen: %s" % imagen.display_name)
@@ -172,9 +182,12 @@ def main():
             return 1
 
         log("INSTANCIA CREADA: %s estado=%s" % (creada.id, creada.lifecycle_state))
+        pedir_relevo(False)
         return 0
 
     log("Agotado el tiempo de vigilancia (%d min) sin hueco." % MAX_MINUTES)
+    log("Pido relevo a la siguiente ejecucion.")
+    pedir_relevo(True)
     return 0
 
 

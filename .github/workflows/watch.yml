@@ -2,15 +2,17 @@ name: a1-capacity-watch
 
 on:
   schedule:
-    # Cada 15 min. Aunque GitHub retrase o se salte disparos, cada ejecucion
-    # vigila 5 horas por dentro, asi que basta con que arranque de vez en cuando.
-    - cron: "*/15 * * * *"
+    # Respaldo. El reloj de GitHub no es fiable: este repositorio no lo ha
+    # disparado ni una vez en 3 horas. Por eso el relevo real lo da el propio
+    # trabajo al terminar, no este cron.
+    - cron: "0 */4 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write   # para que un run pueda lanzar el siguiente
 
-# Nunca dos vigias a la vez: se pisarian creando dos instancias.
+# Nunca dos vigias a la vez: dos podrian crear dos instancias.
 concurrency:
   group: a1-watch
   cancel-in-progress: false
@@ -49,6 +51,7 @@ jobs:
           chmod 600 "$HOME/.oci/config"
 
       - name: Vigilar capacidad y lanzar si hay hueco
+        id: watch
         env:
           OCI_TENANCY: ${{ vars.OCI_TENANCY }}
           OCI_AD: ${{ vars.OCI_AD }}
@@ -57,3 +60,17 @@ jobs:
           POLL_SECONDS: "180"
           MAX_MINUTES: "300"
         run: python watch.py
+
+      - name: Encadenar siguiente vigia
+        if: steps.watch.outputs.continuar == 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Pidiendo relevo..."
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/watch.yml/dispatches" \
+            -d '{"ref":"main"}'
+          echo "Relevo pedido."
