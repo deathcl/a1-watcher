@@ -120,6 +120,7 @@ def main():
         ya = instancia_existente(compute)
     except oci.exceptions.ServiceError as exc:
         log("ERROR listando instancias: %s" % exc.message)
+        pedir_relevo(True)
         return 1
 
     if ya:
@@ -132,11 +133,12 @@ def main():
         imagen = buscar_imagen(compute)
     except oci.exceptions.ServiceError as exc:
         log("ERROR buscando imagen: %s" % exc.message)
+        pedir_relevo(True)
         return 1
 
     if not imagen:
         log("ERROR: no hay imagen Ubuntu 24.04 para %s" % SHAPE)
-        pedir_relevo(False)
+        pedir_relevo(True)
         return 1
 
     log("Imagen: %s" % imagen.display_name)
@@ -179,6 +181,7 @@ def main():
                 time.sleep(POLL_SECONDS)
                 continue
             log("ERROR lanzando: %s" % exc.message)
+            pedir_relevo(True)
             return 1
 
         log("INSTANCIA CREADA: %s estado=%s" % (creada.id, creada.lifecycle_state))
