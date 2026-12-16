@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar SDK de OCI
-        run: pip install --quiet oci
+        run: pip install --quiet oci oci-cli
 
       - name: Configurar OCI
         env:
