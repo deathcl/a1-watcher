@@ -29,11 +29,11 @@ idusers)
     ;;
   resetmfa)
     DOMAIN_URL="https://idcs-aff20ea1c1af48fd92ffaad69d80f734.identity.oraclecloud.com:443"
-    UID="a1217d9ea2234ba99bf9767c019e4e91"
+    USER_ID="a1217d9ea2234ba99bf9767c019e4e91"
     oci identity-domains authentication-factors-remover create \
       --endpoint "$DOMAIN_URL" \
       --schemas '["urn:ietf:params:scim:schemas:oracle:idcs:AuthenticationFactorsRemover"]' \
-      --user "{\"value\":\"$UID\"}"
+      --user "{\"value\":\"$USER_ID\"}"
     ;;
   *)
     echo "tarea desconocida: $task"
