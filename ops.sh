@@ -38,7 +38,7 @@ idusers)
   mfasetting)
     DOMAIN_URL="https://idcs-aff20ea1c1af48fd92ffaad69d80f734.identity.oraclecloud.com:443"
     oci identity-domains authentication-factor-settings list --endpoint "$DOMAIN_URL" > /tmp/s.json
-    python3 -c 'import json; d=json.load(open("/tmp/s.json"))["data"]; r=d.get("resources",[]); print("items:", len(r)); print(json.dumps(r[0] if r else d, indent=1)[:2200])'
+    python3 -c 'import json; d=json.load(open("/tmp/s.json"))["data"]["resources"][0]; [print(k, "=", json.dumps(d[k])[:200]) for k in sorted(d) if any(s in k.lower() for s in ("enforce","mfa","push","totp","notification"))]'
     ;;
   *)
     echo "tarea desconocida: $task"
