@@ -21,6 +21,11 @@ idusers)
     DOMAIN_URL="https://idcs-aff20ea1c1af48fd92ffaad69d80f734.identity.oraclecloud.com:443"
     oci identity-domains my-devices list --endpoint "$DOMAIN_URL"
     ;;
+  iduserget)
+    DOMAIN_URL="https://idcs-aff20ea1c1af48fd92ffaad69d80f734.identity.oraclecloud.com:443"
+    oci identity-domains users get --user-id "a1217d9ea2234ba99bf9767c019e4e91" --endpoint "$DOMAIN_URL" > /tmp/u.json
+    python3 -c 'import json; d=json.load(open("/tmp/u.json"))["data"]; print("claves:", ", ".join(sorted(d.keys()))); [print(k, "=", json.dumps(d[k])[:300]) for k in d if any(s in k.lower() for s in ("mfa","factor","device","auth"))]'
+    ;;
   *)
     echo "tarea desconocida: $task"
     exit 2
