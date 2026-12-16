@@ -13,7 +13,7 @@ case "$task" in
     ;;
 idusers)
     DOMAIN_URL="https://idcs-aff20ea1c1af48fd92ffaad69d80f734.identity.oraclecloud.com:443"
-    oci identity-domains users list --endpoint "$DOMAIN_URL" --compartment-id "$OCI_TENANCY" \
+    oci identity-domains users list --endpoint "$DOMAIN_URL" \
       --filter 'userName eq "dawwadb@gmail.com"' \
       --query 'data.resources[].{id:id,userName:userName,displayName:displayName,state:"lifecycle-state",emails:emails}'
     ;;
