@@ -1,8 +1,0 @@
-name: tfail3
-on:
-  workflow_dispatch:
-jobs:
-  f:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "fallo a proposito"; exit 1
