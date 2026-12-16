@@ -1,0 +1,51 @@
+name: oci-ops
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "tarea"
+        required: true
+        default: "whoami"
+
+permissions:
+  contents: read
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar SDK de OCI
+        run: pip install --quiet oci
+
+      - name: Configurar OCI
+        env:
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY: ${{ vars.OCI_TENANCY }}
+          OCI_REGION: ${{ vars.OCI_REGION }}
+        run: |
+          mkdir -p "$HOME/.oci"
+          printf '%s\n' "$OCI_PRIVATE_KEY" > "$HOME/.oci/key.pem"
+          chmod 600 "$HOME/.oci/key.pem"
+          cat > "$HOME/.oci/config" <<EOF
+          [DEFAULT]
+          user=$OCI_USER
+          fingerprint=$OCI_FINGERPRINT
+          tenancy=$OCI_TENANCY
+          region=$OCI_REGION
+          key_file=$HOME/.oci/key.pem
+          EOF
+          chmod 600 "$HOME/.oci/config"
+
+      - name: Ejecutar tarea
+        env:
+          OCI_TENANCY: ${{ vars.OCI_TENANCY }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          TASK: ${{ inputs.task }}
+        run: bash ops.sh "$TASK"
